@@ -28,6 +28,7 @@ export type Database = {
           shelter_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           applicant_name: string
           cat_id?: string | null
@@ -105,6 +106,7 @@ export type Database = {
           temperament: string | null
           vaccinations: string | null
         }
+        ComputedFields: never
         Insert: {
           adopted_at?: string | null
           age_years?: number | null
@@ -173,6 +175,7 @@ export type Database = {
           id: number
           staff_email: string | null
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           id?: number
@@ -194,6 +197,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           email: string
           expires_at?: string
@@ -228,6 +232,7 @@ export type Database = {
           shelter_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           email?: string
           id?: string
@@ -259,6 +264,7 @@ export type Database = {
           shelter_id: string
           staff_email: string | null
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           monthly_adoption_goal?: number
@@ -293,6 +299,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           adoption_heading?: string
           adoption_intro?: string
@@ -327,6 +334,7 @@ export type Database = {
           time_slot: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -361,6 +369,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -382,6 +391,7 @@ export type Database = {
           shelter_id: string
           visit_date: string
         }
+        ComputedFields: never
         Insert: {
           cat_id: string
           created_at?: string
@@ -437,9 +447,12 @@ export type Database = {
         Returns: boolean
       }
       is_shelter_owner: { Args: { _shelter: string }; Returns: boolean }
-      my_shelter_id: { Args: never; Returns: string }
+      my_shelter_id: { Args: Record<PropertyKey, never>; Returns: string }
       public_adoption_page: { Args: { _slug: string }; Returns: Json }
-      public_rescue_directory: { Args: never; Returns: Json }
+      public_rescue_directory: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       remove_shelter_staff: { Args: { _member: string }; Returns: undefined }
       submit_public_application: {
         Args: {
