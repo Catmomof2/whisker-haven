@@ -1,5 +1,5 @@
 # Multi-rescue work
-- [ ] Create a brand-matched short launch video for LinkedIn, X, and Product Hunt (storyboard approved; 20-second square motion graphics video rendering).
+- [x] Create a brand-matched short launch video for LinkedIn, X, and Product Hunt (20-second 1080-square MP4 rendered with music; visual and motion checks complete; audio listening review not performed).
 - [ ] Register and connect a rescue domain, then update adoption and sign-in links (waiting for domain name and user purchase checkout).
 - [x] Show the shared rescue admin controls directly on the rescue dashboard; details save and goal persistence verified while signed in, with original goal restored.
 - [x] Add editable rescue details and public adoption text to admin; saved text verified on public adoption page and goal persisted after reload; original values restored.
