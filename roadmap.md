@@ -9,7 +9,7 @@
 - [x] Restore the missing public rescue directory function and verify /rescues loads.
 - [x] Apply the existing public adoption tags SQL only; public RPC returns successfully.
 - [ ] Confirm tags on returned cats (blocked: Whisker Haven has no available cats).
-- [ ] Connect a rescue domain (waiting for a registered domain).
+- [ ] Connect a rescue domain, then swap it into the LinkedIn and X launch posts (waiting for a registered domain).
 - [x] Separate existing records and enforce rescue membership on all operations.
 - [x] Create a rescue at signup and support private staff invitations.
 - [x] Provide rescue-specific adoption links and application routing.
