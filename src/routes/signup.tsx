@@ -1,3 +1,4 @@
+import { RESCUE_NAME_SUGGESTIONS } from "@/lib/rescue-suggestions";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
@@ -76,7 +77,8 @@ function SignupPage() {
         </div>
       ) : (
         <form onSubmit={submit} className="mt-6 space-y-3">
-          <input className={input} required maxLength={100} aria-label="Rescue name" placeholder="Rescue name" value={shelterName} onChange={(e) => setShelterName(e.target.value)} />
+          <input className={input} required maxLength={100} aria-label="Rescue name" list="rescue-name-suggestions" autoComplete="off" placeholder="Rescue name" value={shelterName} onChange={(e) => setShelterName(e.target.value)} />
+          <datalist id="rescue-name-suggestions">{RESCUE_NAME_SUGGESTIONS.map((n) => <option key={n} value={n} />)}</datalist>
           <input className={input} aria-label="Email" type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
           <input className={input} aria-label="Password" type="password" required minLength={6} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
           <Button disabled={busy} className="w-full rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-soft disabled:opacity-60">
