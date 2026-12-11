@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { confirmationUrl } from "@/lib/auth-flow";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { denied?: boolean; invite?: string } => ({ ...(s["denied"] ? { denied: true } : {}), ...(typeof s["invite"] === "string" ? { invite: s["invite"] } : {}) }),
+  validateSearch: (s: Record<string, unknown>): { denied?: boolean; invite?: string; reset?: boolean } => ({ ...(s["denied"] ? { denied: true } : {}), ...(typeof s["invite"] === "string" ? { invite: s["invite"] } : {}), ...(s["reset"] ? { reset: true } : {}) }),
   head: () => ({
     meta: [
       { title: "Staff sign-in — Whisker Haven" },
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { denied, invite } = Route.useSearch();
+  const { denied, invite, reset } = Route.useSearch();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"in" | "up">(invite ? "up" : "in");
@@ -81,6 +81,7 @@ function AuthPage() {
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-background px-6">
       <h1 className="font-display text-3xl font-semibold">Rescue staff</h1>
       <p className="mt-1 text-sm text-muted-foreground">{invite ? "Join your rescue team." : mode === "up" ? "Create your rescue’s workspace." : "Welcome back to your rescue."}</p>
+      {reset && <p role="status" className="mt-4 rounded-xl border border-border bg-card p-3 text-sm">Your password has been updated. Sign in with your new password.</p>}
       {denied && (
         <div className="mt-4 rounded-xl border border-border bg-card p-3 text-sm">
           This account has no rescue yet.
@@ -96,6 +97,7 @@ function AuthPage() {
           {mode === "up" && !invite && <input className={input} required maxLength={100} aria-label="Rescue name" placeholder="Rescue name" value={shelterName} onChange={(e) => setShelterName(e.target.value)} />}
           <input className={input} aria-label="Email" type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
           <input className={input} aria-label="Password" type="password" required minLength={6} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          {mode === "in" && <Link to="/forgot-password" className="block text-right text-sm font-semibold text-primary">Forgot password?</Link>}
           <Button disabled={busy} className="w-full rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground shadow-soft disabled:opacity-60">
             {busy ? "Please wait…" : mode === "in" ? "Sign in" : invite ? "Join rescue" : "Create rescue account"}
           </Button>

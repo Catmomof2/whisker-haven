@@ -5,3 +5,11 @@ export function confirmationUrl(invite?: string) {
   if (invite) url.searchParams.set("invite", invite);
   return url.href;
 }
+
+export function resetPasswordUrl() {
+  return new URL("/reset-password", PUBLIC_APP_ORIGIN).href;
+}
+
+export function isRecoveryRedirect(hash: string) {
+  return new URLSearchParams(hash.replace(/^#/, "")).get("type") === "recovery";
+}

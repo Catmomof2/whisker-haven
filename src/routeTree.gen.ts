@@ -14,7 +14,9 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AdoptRouteImport } from './routes/adopt'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ForRescuesRouteImport } from './routes/for-rescues'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as RescuesRouteImport } from './routes/rescues'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthenticatedApplicationsRouteImport } from './routes/_authenticated/applications'
 import { Route as AuthenticatedBoardRouteImport } from './routes/_authenticated/board'
@@ -55,9 +57,19 @@ const ForRescuesRoute = ForRescuesRouteImport.update({
   path: '/for-rescues',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RescuesRoute = RescuesRouteImport.update({
   id: '/rescues',
   path: '/rescues',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -144,7 +156,9 @@ export interface FileRoutesByFullPath {
   '/adopt': typeof AdoptRouteWithChildren
   '/auth': typeof AuthRoute
   '/for-rescues': typeof ForRescuesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/rescues': typeof RescuesRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/applications': typeof AuthenticatedApplicationsRoute
   '/board': typeof AuthenticatedBoardRoute
@@ -166,7 +180,9 @@ export interface FileRoutesByTo {
   '/adopt': typeof AdoptRouteWithChildren
   '/auth': typeof AuthRoute
   '/for-rescues': typeof ForRescuesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/rescues': typeof RescuesRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/applications': typeof AuthenticatedApplicationsRoute
   '/board': typeof AuthenticatedBoardRoute
@@ -190,7 +206,9 @@ export interface FileRoutesById {
   '/adopt': typeof AdoptRouteWithChildren
   '/auth': typeof AuthRoute
   '/for-rescues': typeof ForRescuesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/rescues': typeof RescuesRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_authenticated/applications': typeof AuthenticatedApplicationsRoute
   '/_authenticated/board': typeof AuthenticatedBoardRoute
@@ -214,7 +232,9 @@ export interface FileRouteTypes {
     | '/adopt'
     | '/auth'
     | '/for-rescues'
+    | '/forgot-password'
     | '/rescues'
+    | '/reset-password'
     | '/signup'
     | '/applications'
     | '/board'
@@ -236,7 +256,9 @@ export interface FileRouteTypes {
     | '/adopt'
     | '/auth'
     | '/for-rescues'
+    | '/forgot-password'
     | '/rescues'
+    | '/reset-password'
     | '/signup'
     | '/applications'
     | '/board'
@@ -259,7 +281,9 @@ export interface FileRouteTypes {
     | '/adopt'
     | '/auth'
     | '/for-rescues'
+    | '/forgot-password'
     | '/rescues'
+    | '/reset-password'
     | '/signup'
     | '/_authenticated/applications'
     | '/_authenticated/board'
@@ -283,7 +307,9 @@ export interface RootRouteChildren {
   AdoptRoute: typeof AdoptRouteWithChildren
   AuthRoute: typeof AuthRoute
   ForRescuesRoute: typeof ForRescuesRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   RescuesRoute: typeof RescuesRouteWithChildren
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   AuthConfirmRoute: typeof AuthConfirmRoute
 }
@@ -325,11 +351,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForRescuesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rescues': {
       id: '/rescues'
       path: '/rescues'
       fullPath: '/rescues'
       preLoaderRoute: typeof RescuesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -507,7 +547,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdoptRoute: AdoptRouteWithChildren,
   AuthRoute: AuthRoute,
   ForRescuesRoute: ForRescuesRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   RescuesRoute: RescuesRouteWithChildren,
+  ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   AuthConfirmRoute: AuthConfirmRoute,
 }
