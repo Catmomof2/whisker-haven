@@ -35,6 +35,7 @@ const catFields = z.object({
   diet: s(500).nullable().optional(),
   bio: s(4000).nullable().optional(),
   caption: s(1000).nullable().optional(),
+  bonded_with_id: z.string().uuid().nullable().optional(),
 });
 
 export const listCats = createServerFn({ method: "GET" }).middleware([requireStaff]).handler(async ({ context }) => {
@@ -46,7 +47,9 @@ export const listCats = createServerFn({ method: "GET" }).middleware([requireSta
 export const createCat = createServerFn({ method: "POST" }).middleware([requireStaff])
   .inputValidator((d) => catFields.parse(d))
   .handler(async ({ data, context }) => {
-    const { data: row, error } = await context.supabase.from("cats").insert({ ...data, shelter_id: context.shelterId, stage: "intake" } as TablesInsert<"cats">).select("id").single();
+    // Bonds are set on the profile after intake, where symmetry is maintained.
+    const { bonded_with_id: _bonded, ...fields } = data;
+    const { data: row, error } = await context.supabase.from("cats").insert({ ...fields, shelter_id: context.shelterId, stage: "intake" } as TablesInsert<"cats">).select("id").single();
     fail(error);
     if (!row) throw new Error("Could not create cat");
     return { id: row.id };
@@ -55,8 +58,44 @@ export const createCat = createServerFn({ method: "POST" }).middleware([requireS
 export const updateCat = createServerFn({ method: "POST" }).middleware([requireStaff])
   .inputValidator((d) => z.object({ id: z.string().uuid(), patch: catFields.partial() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("cats").update(data.patch as TablesUpdate<"cats">).eq("id", data.id);
+    const db = context.supabase;
+    const partnerId = data.patch.bonded_with_id;
+    // Bonded pairs are symmetric: A bonded to B means B bonded to A.
+    // Only runs when a bond is actually being set/cleared (not undefined),
+    // so ordinary saves keep working before the bonded-pairs migration lands.
+    if (partnerId !== undefined) {
+      if (partnerId === data.id) throw new Error("A cat can't be bonded to itself");
+      const { data: current, error: curErr } = await db.from("cats")
+        .select("bonded_with_id").eq("id", data.id).eq("shelter_id", context.shelterId).single();
+      fail(curErr);
+      let partnerBond: string | null = null;
+      if (partnerId) {
+        const { data: partner, error: pErr } = await db.from("cats")
+          .select("bonded_with_id").eq("id", partnerId).eq("shelter_id", context.shelterId).single();
+        if (pErr || !partner) throw new Error("Bonded partner not found in this rescue");
+        partnerBond = partner.bonded_with_id;
+      }
+      // Clear the previous partner's link back to this cat.
+      if (current?.bonded_with_id && current.bonded_with_id !== partnerId) {
+        const { error } = await db.from("cats").update({ bonded_with_id: null })
+          .eq("id", current.bonded_with_id).eq("shelter_id", context.shelterId).eq("bonded_with_id", data.id);
+        fail(error);
+      }
+      // Clear the new partner's previous partner's link back.
+      if (partnerId && partnerBond && partnerBond !== data.id) {
+        const { error } = await db.from("cats").update({ bonded_with_id: null })
+          .eq("id", partnerBond).eq("shelter_id", context.shelterId).eq("bonded_with_id", partnerId);
+        fail(error);
+      }
+    }
+    const { error } = await db.from("cats").update(data.patch as TablesUpdate<"cats">)
+      .eq("id", data.id).eq("shelter_id", context.shelterId);
     fail(error);
+    if (partnerId) {
+      const { error: linkErr } = await db.from("cats").update({ bonded_with_id: data.id })
+        .eq("id", partnerId).eq("shelter_id", context.shelterId);
+      fail(linkErr);
+    }
     return { ok: true };
   });
 
@@ -127,6 +166,16 @@ export const setApplicationStatus = createServerFn({ method: "POST" }).middlewar
     if (data.status === "approved" && app?.cat_id) {
       const { error: e2 } = await db.from("cats").update({ stage: "adopted" }).eq("id", app.cat_id);
       fail(e2);
+      // A bonded pair goes home together: approving one marks both adopted.
+      // Best-effort so approvals keep working before the migration lands.
+      const { data: cat, error: bondErr } = await db.from("cats")
+        .select("bonded_with_id").eq("id", app.cat_id).eq("shelter_id", context.shelterId).single();
+      if (bondErr) console.error("Bonded partner lookup unavailable", bondErr);
+      else if (cat?.bonded_with_id) {
+        const { error: e3 } = await db.from("cats").update({ stage: "adopted" })
+          .eq("id", cat.bonded_with_id).eq("shelter_id", context.shelterId);
+        fail(e3);
+      }
     }
     return { ok: true };
   });
