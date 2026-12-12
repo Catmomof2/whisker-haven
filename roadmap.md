@@ -4,14 +4,15 @@
 - [ ] Register and connect a rescue domain, then update adoption and sign-in links (waiting for domain name and user purchase checkout).
 - [x] Show the shared rescue admin controls directly on the rescue dashboard; details save and goal persistence verified while signed in, with original goal restored.
 - [x] Add editable rescue details and public adoption text to admin; saved text verified on public adoption page and goal persisted after reload; original values restored.
-- [ ] Walk a new rescue through signup, inbox confirmation, staff invitation, adoption page, and dashboard (needs two recipient inboxes and confirmation clicks).
+- [ ] Complete real-inbox signup and staff password setup (rescue workspace, available-cat listing, public application, invitation acceptance, and staff dashboard verified with two test accounts; the test account's password update returned an auth service error).
 - [x] Add rescue-scoped stage/application totals and a saved monthly adoption goal with dated adoption tracking; goal persistence verified while signed in.
 - [ ] Finish real-inbox confirmation verification (confirmation page, resend, and staff email invitation implemented; supplied account created as staff, waiting for recipient to open email).
 - [x] Restore the missing public rescue directory function and verify /rescues loads.
 - [x] Apply the existing public adoption tags SQL only; public RPC returns successfully.
-- [ ] Confirm tags on returned cats (blocked: Whisker Haven has no available cats).
+- [x] Confirm tags on returned cats (calm and lap cat traits rendered on the test rescue's public listing).
 - [ ] Connect a rescue domain, then swap it into the LinkedIn and X launch posts (waiting for a registered domain).
 - [x] Separate existing records and enforce rescue membership on all operations.
 - [x] Create a rescue at signup and support private staff invitations.
 - [x] Provide rescue-specific adoption links and application routing.
-- [ ] Verify isolation, signup, and the adoption-to-staff workflow (blocked: real test email and confirmation needed).
+- [x] Verify the adoption-to-staff workflow with two test accounts, including invitation acceptance and staff dashboard access.
+- [ ] Verify public signup and isolation between separately created rescues (still needs real email confirmation).
