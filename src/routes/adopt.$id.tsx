@@ -1,15 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { toast } from "sonner";
-import { useServerFn } from "@tanstack/react-start";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Check, X } from "lucide-react";
-import { listAdoptableCats, submitApplication } from "@/lib/shelter.functions";
+import { ArrowLeft, Check, Heart } from "lucide-react";
+import { listAdoptableCats } from "@/lib/shelter.functions";
 import { CatAvatar } from "@/components/AppShell";
+import { AdoptionApplyForm } from "@/components/AdoptionApplyForm";
+import { WaitingBadge } from "@/components/WaitingBadge";
 
 const adoptQuery = (slug: string) => ({ queryKey: ["adoptable", slug], queryFn: () => listAdoptableCats({ data: { slug } }) });
-type PublicCat = NonNullable<Awaited<ReturnType<typeof listAdoptableCats>>>["cats"][number];
 
 export const Route = createFileRoute("/adopt/$id")({
   validateSearch: (s: Record<string, unknown>) => ({ rescue: typeof s["rescue"] === "string" ? s["rescue"] : "whisker-haven" }),
@@ -40,6 +38,12 @@ function AdoptDetail() {
   const { rescue } = Route.useSearch();
   const { data: page } = useSuspenseQuery(adoptQuery(rescue));
   const cat = page?.cats.find((c) => c.id === id);
+  // Bonded partner, whichever direction the link was set from.
+  const partner = cat
+    ? page?.cats.find((c) => c.id !== cat.id && (c.id === cat.bonded_with_id || c.bonded_with_id === cat.id))
+    : undefined;
+  const applyCats = cat ? (partner ? [cat, partner] : [cat]) : [];
+  const applyNames = applyCats.map((c) => c.name).join(" & ");
   const [open, setOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [sentTo, setSentTo] = useState("");
@@ -78,6 +82,7 @@ function AdoptDetail() {
                 {cat.tags.map((t) => <span key={t} className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-semibold">{t}</span>)}
               </div>
             )}
+            <div className="mt-2"><WaitingBadge intakeDate={cat.intake_date} /></div>
           </div>
         </div>
 
@@ -97,17 +102,39 @@ function AdoptDetail() {
           )}
         </section>
 
+        {partner ? (
+          <section className="rounded-xl border border-primary bg-card p-4">
+            <h2 className="font-bold">Bonded pair</h2>
+            <div className="mt-2 flex items-center gap-3">
+              <CatAvatar src={partner.photo_url} name={partner.name} className="h-14 w-14" />
+              <div>
+                <p className="text-sm">
+                  {cat.name} is bonded with{" "}
+                  <Link to="/adopt/$id" params={{ id: partner.id }} search={{ rescue }} className="font-semibold text-primary">{partner.name}</Link>
+                  {" "}— they go home together, so one application covers both.
+                </p>
+                <div className="mt-1"><WaitingBadge intakeDate={partner.intake_date} /></div>
+              </div>
+            </div>
+          </section>
+        ) : cat.bonded_with_id ? (
+          <section className="rounded-xl border border-border bg-card p-4">
+            <h2 className="font-bold">Bonded pair</h2>
+            <p className="mt-1 text-sm">{cat.name} is part of a bonded pair. Ask the shelter about applying for both cats together.</p>
+          </section>
+        ) : null}
+
         {submitted ? (
           <div className="flex gap-3 rounded-xl bg-available p-4 text-available-foreground">
             <Check className="h-5 w-5 shrink-0" />
             <div>
               <p className="font-bold">Application sent — thank you!</p>
-              <p className="mt-0.5 text-sm">Your application for {cat.name} is in. The shelter will be in touch at {sentTo}.</p>
+              <p className="mt-0.5 text-sm">Your application for {applyNames} is in. The shelter will be in touch at {sentTo}.</p>
             </div>
           </div>
         ) : (
-          <button onClick={() => setOpen(true)} className="w-full rounded-xl bg-primary py-3 font-bold text-primary-foreground shadow-soft">
-            Start my application for {cat.name}
+          <button onClick={() => setOpen(true)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-bold text-primary-foreground shadow-soft">
+            <Heart className="h-4 w-4" /> {partner ? `Apply to adopt both ${applyNames}` : `Start my application for ${cat.name}`}
           </button>
         )}
 
@@ -115,51 +142,8 @@ function AdoptDetail() {
           Applications go straight to the shelter team, who will be in touch about next steps and a meet &amp; greet.
         </p>
       </div>
-      {open && <ApplyForm slug={rescue} cat={cat} onClose={() => setOpen(false)} onSent={(email) => { setSentTo(email); setSubmitted(true); }} />}
+      {open && <AdoptionApplyForm slug={rescue} cats={applyCats} onClose={() => setOpen(false)} onSent={(email) => { setSentTo(email); setSubmitted(true); }} />}
     </div>
   );
 }
 
-function ApplyForm({ slug, cat, onClose, onSent }: { slug: string; cat: PublicCat; onClose: () => void; onSent: (email: string) => void }) {
-  const submit = useServerFn(submitApplication);
-  const [f, setF] = useState({ applicant_name: "", email: "", phone: "", home_type: "", other_pets: "", message: "" });
-  const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const input = "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm";
-
-  async function send(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      await submit({ data: { ...f, slug, cat_id: cat.id } });
-      onSent(f.email);
-      onClose();
-    } catch {
-      toast.error("Couldn't send your application. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40" onClick={onClose}>
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-card p-5" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-display text-xl font-semibold">Apply for {cat.name}</h3>
-          <Button onClick={onClose} aria-label="Close"><X className="h-5 w-5" /></Button>
-        </div>
-        <form onSubmit={send} className="space-y-3">
-          <input className={input} required placeholder="Your name" value={f.applicant_name} onChange={set("applicant_name")} />
-          <input className={input} required type="email" placeholder="Email" value={f.email} onChange={set("email")} />
-          <input className={input} placeholder="Phone" value={f.phone} onChange={set("phone")} />
-          <input className={input} placeholder="Home type (house, apartment…)" value={f.home_type} onChange={set("home_type")} />
-          <input className={input} placeholder="Other pets at home" value={f.other_pets} onChange={set("other_pets")} />
-          <textarea className={input} rows={3} placeholder={`Why ${cat.name}?`} value={f.message} onChange={set("message")} />
-          <Button disabled={busy} className="w-full rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground disabled:opacity-60">
-            {busy ? "Sending…" : "Send application"}
-          </Button>
-        </form>
-      </div>
-    </div>
-  );
-}

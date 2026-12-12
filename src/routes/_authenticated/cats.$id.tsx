@@ -8,6 +8,7 @@ import { updateCat, listVetLogs, addVetLog } from "@/lib/data.functions";
 import { catsQuery, STAGES, fileToDataUrl, type Cat } from "@/lib/shelter";
 import { StageBadge, CatAvatar } from "@/components/AppShell";
 import { generateBio } from "@/lib/shelter.functions";
+import { daysWaiting, waitingLabel } from "@/lib/spotlight";
 
 export const Route = createFileRoute("/_authenticated/cats/$id")({
   head: () => ({
@@ -47,6 +48,9 @@ function CatProfile() {
   async function save(patch: Partial<Cat> = {}) {
     const next = { ...d!, ...patch };
     const { id: _i, created_at: _c, intake_date: _d, ...rest } = next;
+    // Before the bonded-pairs migration, rows have no bonded_with_id;
+    // don't send it at all so ordinary saves keep working.
+    if (rest.bonded_with_id === undefined) delete (rest as Partial<Cat>).bonded_with_id;
     try { await updateCat({ data: { id, patch: rest } }); } catch { toast.error("Couldn't save. Check the fields and try again."); return; }
     setD(next);
     qc.invalidateQueries({ queryKey: ["cats"] });
@@ -82,7 +86,12 @@ function CatProfile() {
         <div>
           <h1 className="font-display text-3xl font-semibold">{d.name}</h1>
           <p className="text-xs text-muted-foreground">Chip {d.microchip_id || "—"} · from {d.intake_location || "—"}</p>
-          <div className="mt-1.5"><StageBadge stage={d.stage} priority={d.priority} /></div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <StageBadge stage={d.stage} priority={d.priority} />
+            {waitingLabel(daysWaiting(d.intake_date)) && (
+              <span className="text-xs font-bold text-muted-foreground">{waitingLabel(daysWaiting(d.intake_date))} · intake {d.intake_date}</span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -91,6 +100,38 @@ function CatProfile() {
           <button key={s.id} onClick={() => save({ stage: s.id })} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${d.stage === s.id ? s.badge + " ring-2 ring-current" : "bg-secondary text-secondary-foreground"}`}>{s.label}</button>
         ))}
       </div>
+
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-bold">Bonded pair</h2>
+        <p className="text-sm text-muted-foreground">
+          Bonded pairs are shown together on the public adoption page and applied for together — they can&apos;t be split there.
+          Linking a pair here links both cats to each other; choosing “Not bonded” unlinks both.
+        </p>
+        <div>
+          <span className={label}>Bonded with</span>
+          <select
+            className={field}
+            value={d.bonded_with_id ?? ""}
+            onChange={(e) => up({ bonded_with_id: e.target.value || null })}
+          >
+            <option value="">Not bonded</option>
+            {(cats ?? [])
+              .filter((c) => c.id !== d.id)
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map((c) => {
+                const other = c.bonded_with_id && c.bonded_with_id !== d.id
+                  ? (cats ?? []).find((x) => x.id === c.bonded_with_id)?.name
+                  : null;
+                return (
+                  <option key={c.id} value={c.id}>
+                    {c.name} · {c.stage}{other ? ` (currently bonded to ${other})` : ""}
+                  </option>
+                );
+              })}
+          </select>
+        </div>
+        <button onClick={() => save()} className="w-full rounded-xl bg-primary py-2.5 text-sm font-bold text-primary-foreground">Save bonded pair</button>
+      </section>
 
       <section className="space-y-3 rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between">
