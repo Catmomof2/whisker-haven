@@ -92,6 +92,13 @@
       "when": 1797052234098,
       "tag": "0012_bonded_pairs",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797187961202,
+      "tag": "0013_apply_pending_bonded_pairs",
+      "breakpoints": true
     }
   ]
 }
