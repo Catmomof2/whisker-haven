@@ -84,7 +84,6 @@ export type Database = {
           adopted_at: string | null
           age_years: number | null
           bio: string | null
-          bonded_with_id: string | null
           breed: string | null
           caption: string | null
           color: string | null
@@ -112,7 +111,6 @@ export type Database = {
           adopted_at?: string | null
           age_years?: number | null
           bio?: string | null
-          bonded_with_id?: string | null
           breed?: string | null
           caption?: string | null
           color?: string | null
@@ -139,7 +137,6 @@ export type Database = {
           adopted_at?: string | null
           age_years?: number | null
           bio?: string | null
-          bonded_with_id?: string | null
           breed?: string | null
           caption?: string | null
           color?: string | null
@@ -163,13 +160,6 @@ export type Database = {
           vaccinations?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "cats_bonded_with_id_fkey"
-            columns: ["bonded_with_id"]
-            isOneToOne: false
-            referencedRelation: "cats"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "cats_shelter_id_fkey"
             columns: ["shelter_id"]
