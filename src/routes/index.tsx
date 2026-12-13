@@ -106,7 +106,10 @@ function LandingPage() {
         </div>
       </section>
 
-      <p className="mt-10 text-center text-xs text-muted-foreground"><Link to="/auth" search={{}} className="font-semibold">Staff sign-in</Link></p>
+      <footer className="mt-10 flex items-center justify-center gap-5 text-xs text-muted-foreground">
+        <Link to="/auth" search={{}} className="font-semibold">Staff sign-in</Link>
+        <Link to="/privacy" className="font-semibold underline underline-offset-4">Privacy</Link>
+      </footer>
     </div>
   );
 }

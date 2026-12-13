@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { submitApplication } from "@/lib/shelter.functions";
@@ -153,6 +154,10 @@ export function AdoptionApplyForm({
               value={f.message}
               onChange={set("message")}
             />
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Your details go to this rescue to review your application and contact you.
+              {" "}<Link to="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-4">Read the privacy notice (opens in a new tab)</Link>.
+            </p>
             <Button
               disabled={busy}
               className="w-full rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground disabled:opacity-60"
