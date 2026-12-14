@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { LayoutDashboard, Cat, Heart, ListChecks, FileHeart } from "lucide-react";
 import type { ReactNode } from "react";
+import { DonateButton } from "@/components/DonateButton";
 
 const tabs = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -15,6 +16,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto min-h-screen max-w-md bg-background pb-24">
       {children}
+      <div className="fixed bottom-20 right-4 z-40">
+        <DonateButton className="flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-soft" />
+      </div>
       <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md border-t border-border bg-card/95 backdrop-blur">
         <div className="grid grid-cols-5">
           {tabs.map((t) => {
