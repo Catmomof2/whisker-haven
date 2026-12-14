@@ -6,6 +6,7 @@ import { Heart, Search } from "lucide-react";
 import { listAdoptableCats } from "@/lib/shelter.functions";
 import { CatAvatar } from "@/components/AppShell";
 import { AdoptionApplyForm } from "@/components/AdoptionApplyForm";
+import { DonateButton } from "@/components/DonateButton";
 import { WaitingBadge } from "@/components/WaitingBadge";
 import { groupBondedPairs, rankByLongestWaiting, type SpotlightUnit } from "@/lib/spotlight";
 
@@ -95,6 +96,7 @@ function AdoptPage() {
         <p className="mt-2 whitespace-pre-line break-words text-sm text-muted-foreground">{page?.shelter.adoption_intro}</p>
         {page?.shelter.location && <p className="mt-3 break-words text-sm text-muted-foreground">{page.shelter.location}</p>}
         {page?.shelter.contact_phone && <p className="mt-1 break-words text-sm text-muted-foreground">{page.shelter.contact_phone}</p>}
+        <DonateButton className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground" />
       </header>
       <div className="space-y-4 px-5">
         {page?.shelter.adoption_process && <section className="border-y border-border py-4"><h2 className="font-display text-xl font-semibold">Adoption process</h2><p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed">{page.shelter.adoption_process}</p></section>}
