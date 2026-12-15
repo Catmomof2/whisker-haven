@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
 import { listAdoptableCats } from "@/lib/shelter.functions";
 import { CatAvatar } from "@/components/AppShell";
+import { DonateButton } from "@/components/DonateButton";
 
 const landingQuery = (slug: string) => ({ queryKey: ["adoptable", slug], queryFn: () => listAdoptableCats({ data: { slug } }) });
 
@@ -53,6 +54,7 @@ function LandingPage() {
         <Link to="/for-rescues" className="flex items-center justify-center rounded-xl border border-border bg-card py-3.5 text-sm font-bold text-primary shadow-soft">
           Run a rescue? Register yours →
         </Link>
+        <DonateButton className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-card py-3.5 text-sm font-bold text-primary shadow-soft" />
       </div>
 
       {page && (
